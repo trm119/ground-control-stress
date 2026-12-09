@@ -10,6 +10,7 @@ export const USAGE = `Usage: ledger <command> <file> [options]
 
 Commands:
   balance <file>     The overall balance
+    --category <name>  Only the entries in that category
   report <file>      Totals per category, biggest spend first
   months <file>      Totals per month
   top <file> [n]     The n largest expenses (default 5)`;
@@ -25,8 +26,17 @@ export function run(argv: string[]): string {
   }
   const entries = parseLedger(readFileSync(file, "utf8"));
   switch (command) {
-    case "balance":
-      return formatMoney(balance(entries));
+    case "balance": {
+      if (extra === undefined) {
+        return formatMoney(balance(entries));
+      }
+      const category = argv[3];
+      if (extra !== "--category" || !category) {
+        throw new Error(`balance: expected --category <name>, got "${argv.slice(2).join(" ")}"`);
+      }
+      const wanted = category.toLowerCase();
+      return formatMoney(balance(entries.filter((entry) => entry.category === wanted)));
+    }
     case "report":
       return formatReport(totalsByCategory(entries));
     case "months":
