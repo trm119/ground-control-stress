@@ -14,6 +14,19 @@ test("balance prints the overall balance of the sample", () => {
   assert.equal(run(["balance", SAMPLE]), "2242.45");
 });
 
+test("balance --category prints only that category's balance, ignoring case", () => {
+  assert.equal(run(["balance", SAMPLE, "--category", "coffee"]), "-13.10");
+  assert.equal(run(["balance", SAMPLE, "--category", "Coffee"]), "-13.10");
+});
+
+test("balance --category with an unknown category prints 0.00", () => {
+  assert.equal(run(["balance", SAMPLE, "--category", "yachts"]), "0.00");
+});
+
+test("balance --category without a name is an error", () => {
+  assert.throws(() => run(["balance", SAMPLE, "--category"]), /expected --category <name>/);
+});
+
 test("report lists rent first", () => {
   const lines = run(["report", SAMPLE]).split("\n");
   assert.match(lines[2], /^rent/);
